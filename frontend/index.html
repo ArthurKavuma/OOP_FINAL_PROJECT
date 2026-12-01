@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaveNest — Microfinance &amp; Community Savings System (SDG 1)</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- Engraved Treasury Top Header -->
+  <header class="treasury-header">
+    <div class="header-inner">
+      <div class="brand-cluster">
+        <div class="seal-badge" aria-hidden="true">SN</div>
+        <div>
+          <div class="eyebrow-tag">SDG 1: NO POVERTY &bull; CSC2105 OOP ARCHITECTURE</div>
+          <h1 class="brand-title">SaveNest <span class="gold-accent">Community Treasury</span></h1>
+          <p class="branch-subtitle" id="branchSubtitle">Loading SACCO branch...</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="reserve-pill">
+          Reserve Floor: <strong>UGX 10,000</strong> &bull; Max LTV: <strong>80%</strong>
+        </div>
+        <button type="button" id="btnResetDemo" class="btn btn-gold-outline">
+          Reset Seed Portfolio
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace-shell">
+    <!-- Global Domain Feedback / Exception Alert Banner -->
+    <div id="alertBanner" class="alert-banner hidden" role="alert">
+      <div class="alert-content">
+        <strong id="alertType">Notice</strong>
+        <span id="alertMessage"></span>
+      </div>
+      <button type="button" id="alertClose" class="alert-close" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <!-- Banknote Executive KPI Strip -->
+    <section class="kpi-grid" aria-label="Branch Financial Summary">
+      <article class="banknote-card kpi-card">
+        <div class="kpi-corner">I</div>
+        <span class="kpi-label">Total Member Savings Pool</span>
+        <strong class="kpi-value mono" id="kpiSavingsPool">UGX 0</strong>
+        <span class="kpi-meta" id="kpiMembersMeta">0 registered members</span>
+      </article>
+
+      <article class="banknote-card kpi-card">
+        <div class="kpi-corner">II</div>
+        <span class="kpi-label">Active Loan Portfolio (Unpaid)</span>
+        <strong class="kpi-value mono" id="kpiActivePortfolio">UGX 0</strong>
+        <span class="kpi-meta" id="kpiLoansMeta">0 active &bull; 0 pending</span>
+      </article>
+
+      <article class="banknote-card kpi-card">
+        <div class="kpi-corner">III</div>
+        <span class="kpi-label">Projected Interest &amp; Fees</span>
+        <strong class="kpi-value mono gold-ink" id="kpiExpectedInterest">UGX 0</strong>
+        <span class="kpi-meta">Polymorphic sum across 3 Loan subclasses</span>
+      </article>
+
+      <article class="banknote-card kpi-card">
+        <div class="kpi-corner">IV</div>
+        <span class="kpi-label">Total Repayments Collected</span>
+        <strong class="kpi-value mono" id="kpiCollected">UGX 0</strong>
+        <span class="kpi-meta" id="kpiCompletedMeta">0 loans settled in full</span>
+      </article>
+    </section>
+
+    <!-- Primary Workspace Navigation Tabs -->
+    <nav class="tab-bar" role="tablist" aria-label="SaveNest Sections">
+      <button type="button" class="tab-btn active" data-tab="overview">1. Loan Portfolio &amp; Credit Desk</button>
+      <button type="button" class="tab-btn" data-tab="savings">2. Members &amp; Savings Vault</button>
+      <button type="button" class="tab-btn" data-tab="apply">3. New Loan &amp; Polymorphic Calculator</button>
+      <button type="button" class="tab-btn" data-tab="statements">4. Polymorphic Statements</button>
+      <button type="button" class="tab-btn" data-tab="testlab">5. Integrity &amp; OOP Test Lab</button>
+    </nav>
+
+    <!-- TAB 1: PORTFOLIO & CREDIT DESK -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="panel-header-row">
+        <div>
+          <h2>Active &amp; Historical Microfinance Portfolio</h2>
+          <p class="muted">Approve/reject pending applications, record repayments, or inspect polymorphic statements.</p>
+        </div>
+        <div class="officer-selector-box">
+          <label for="actingOfficerSelect">Acting Loan Officer:</label>
+          <select id="actingOfficerSelect"></select>
+        </div>
+      </div>
+
+      <div class="banknote-card table-wrapper">
+        <table class="treasury-table">
+          <thead>
+            <tr>
+              <th>Loan ID</th>
+              <th>Borrower</th>
+              <th>Polymorphic Subclass</th>
+              <th class="num">Principal</th>
+              <th class="num">Total Payable</th>
+              <th class="num">Paid / Remaining</th>
+              <th>Composed Collateral</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="loansTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Inline Action Drawer for Repayment / Rejection / Collateral Attachment -->
+      <div id="loanActionDrawer" class="banknote-card action-drawer hidden">
+        <div class="drawer-header">
+          <h3 id="drawerTitle">Loan Operation</h3>
+          <button type="button" id="drawerCloseBtn" class="btn btn-sm btn-outline">Close</button>
+        </div>
+        <div id="drawerBody"></div>
+      </div>
+
+      <div class="sub-grid-two mt-lg">
+        <div class="banknote-card">
+          <h3>Registered Credit Officers (<code>LoanOfficer extends Person</code>)</h3>
+          <table class="treasury-table compact-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Officer Name</th>
+                <th>Role &amp; Badge</th>
+                <th>Phone</th>
+                <th class="num">Reviews</th>
+              </tr>
+            </thead>
+            <tbody id="officersTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="banknote-card oop-callout">
+          <h3>CSC2105 OOP Architecture Highlights</h3>
+          <ul class="pillar-list">
+            <li><strong>Inheritance (2-Level):</strong> <code>Person &rarr; Borrower, LoanOfficer</code> and <code>Loan &rarr; FlatRateLoan, ReducingBalanceLoan, EmergencyMicroLoan</code>.</li>
+            <li><strong>Composition (No Class Explosion):</strong> Optional <code>Collateral</code> (80% max LTV) and immutable <code>RepaymentRecord</code> live inside <code>Loan</code>; <code>SavingsAccount</code> lives inside <code>Borrower</code>.</li>
+            <li><strong>Realization &amp; Polymorphism:</strong> Both <code>SavingsAccount</code> and <code>Loan</code> implement <code>Statementable</code> with zero <code>instanceof</code> checks in <code>SaccoBranch</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MEMBERS & SAVINGS VAULT -->
+    <section id="tab-savings" class="tab-panel">
+      <div class="sub-grid-two">
+        <div class="banknote-card">
+          <h3>Register SACCO Member (<code>Borrower *--&gt; SavingsAccount</code>)</h3>
+          <p class="muted">Automatically composes a mandatory <code>SavingsAccount</code> with minimum reserve <strong>UGX 10,000</strong>.</p>
+          <form id="formRegisterBorrower" class="stack-form">
+            <div class="form-row-two">
+              <label>Full Legal Name
+                <input type="text" name="fullName" placeholder="e.g., Agnes Namutebi" required />
+              </label>
+              <label>Ugandan Phone
+                <input type="text" name="phoneNumber" placeholder="+256772123456" required />
+              </label>
+            </div>
+            <div class="form-row-two">
+              <label>National ID (NIN)
+                <input type="text" name="nationalId" placeholder="CF96041209AN4K" required />
+              </label>
+              <label>Opening Deposit (UGX &ge; 10,000)
+                <input type="number" name="initialDeposit" min="10000" step="1000" value="50000" required />
+              </label>
+            </div>
+            <label>Livelihood / Occupation (SDG 1 Context)
+              <input type="text" name="occupation" placeholder="e.g., Cassava Flour Processor - Mukono" required />
+            </label>
+            <button type="submit" class="btn btn-gold">Register Member &amp; Open Vault</button>
+          </form>
+        </div>
+
+        <div class="banknote-card">
+          <h3>Savings Vault Deposit / Withdrawal</h3>
+          <p class="muted">Withdrawals leaving less than <strong>UGX 10,000</strong> trigger <code>InsufficientBalanceException</code>.</p>
+          <form id="formSavingsTx" class="stack-form">
+            <label>Select Member &amp; Savings Account
+              <select id="savingsBorrowerSelect" name="borrowerId" required></select>
+            </label>
+            <div class="form-row-two">
+              <label>Transaction Type
+                <select id="savingsTxType" name="txType">
+                  <option value="deposit">Deposit (+ UGX)</option>
+                  <option value="withdraw">Withdraw (- UGX)</option>
+                </select>
+              </label>
+              <label>Amount (UGX)
+                <input type="number" name="amount" min="1" step="1000" value="25000" required />
+              </label>
+            </div>
+            <label>Audit Narrative
+              <input type="text" name="narrative" placeholder="e.g., Weekly market savings contribution" />
+            </label>
+            <button type="submit" class="btn btn-primary">Execute Vault Transaction</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="banknote-card table-wrapper mt-lg">
+        <h3>Member Directory &amp; Composed Savings Accounts</h3>
+        <table class="treasury-table">
+          <thead>
+            <tr>
+              <th>Member ID</th>
+              <th>Full Name</th>
+              <th>NIN &amp; Contact</th>
+              <th>Livelihood</th>
+              <th>Account No.</th>
+              <th class="num">Total Balance</th>
+              <th class="num">Available (&minus;10k Reserve)</th>
+              <th>Statement</th>
+            </tr>
+          </thead>
+          <tbody id="borrowersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: NEW LOAN & POLYMORPHIC CALCULATOR -->
+    <section id="tab-apply" class="tab-panel">
+      <div class="sub-grid-two">
+        <div class="banknote-card">
+          <h3>Submit Polymorphic Loan Application</h3>
+          <form id="formApplyLoan" class="stack-form">
+            <div class="form-row-two">
+              <label>Applicant Borrower
+                <select id="applyBorrowerSelect" name="borrowerId" required></select>
+              </label>
+              <label>Loan Subclass Product
+                <select id="applyLoanType" name="loanType" required>
+                  <option value="FLAT_RATE">FlatRateLoan (Standard Group/Trade)</option>
+                  <option value="REDUCING_BALANCE">ReducingBalanceLoan (Amortizing Enterprise)</option>
+                  <option value="EMERGENCY_MICRO">EmergencyMicroLoan (SDG 1 Cap &le; 1.5M, &le; 6m)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row-three">
+              <label>Principal (UGX)
+                <input type="number" id="applyPrincipal" name="principal" min="50000" step="50000" value="1200000" required />
+              </label>
+              <label>Annual Rate (% p.a.)
+                <input type="number" id="applyRate" name="annualInterestRate" min="1" max="36" step="0.5" value="15" required />
+              </label>
+              <label>Term (Months)
+                <input type="number" id="applyTerm" name="termMonths" min="1" max="48" value="12" required />
+              </label>
+            </div>
+
+            <fieldset class="collateral-fieldset">
+              <legend>Optional Composed <code>Collateral</code> (Mandatory &gt; UGX 3M &bull; Max 80% LTV)</legend>
+              <div class="form-row-two">
+                <label>Asset Category
+                  <input type="text" id="applyColType" name="collateralType" placeholder="e.g., Land Title / Equipment" />
+                </label>
+                <label>Estimated Value (UGX)
+                  <input type="number" id="applyColValue" name="collateralValue" min="0" step="100000" placeholder="e.g., 2000000" />
+                </label>
+              </div>
+              <label>Collateral Asset Description
+                <input type="text" id="applyColDesc" name="collateralDescription" placeholder="e.g., Plot 14 Seeta Sale Agreement" />
+              </label>
+              <div id="ltvLiveHint" class="ltv-hint">No collateral entered (Unsecured).</div>
+            </fieldset>
+
+            <button type="submit" class="btn btn-gold">Submit Loan Application (PENDING)</button>
+          </form>
+        </div>
+
+        <div class="banknote-card">
+          <h3>Live Polymorphic Subclass Comparison</h3>
+          <p class="muted">Real-time preview of how each concrete <code>Loan</code> subclass prices your entered Principal, Rate, and Term in whole UGX:</p>
+          <div id="polymorphicPreviewCards" class="preview-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: POLYMORPHIC STATEMENTS -->
+    <section id="tab-statements" class="tab-panel">
+      <div class="banknote-card">
+        <div class="panel-header-row">
+          <div>
+            <h2>Cross-Hierarchy <code>Statementable</code> Audit Viewer</h2>
+            <p class="muted">Uniformly queries both <code>SavingsAccount</code> and <code>Loan</code> objects through the <code>Statementable</code> interface.</p>
+          </div>
+          <div class="statement-controls">
+            <select id="statementRefSelect"></select>
+            <button type="button" id="btnLoadStatement" class="btn btn-gold">Generate Statement</button>
+          </div>
+        </div>
+
+        <pre id="statementOutput" class="statement-terminal">Select any Savings Account (SA-...) or Loan (LN-...) above to generate its formatted UGX statement.</pre>
+
+        <details class="json-inspector mt-md">
+          <summary>Inspect Raw Polymorphic <code>toJson()</code> Output</summary>
+          <pre id="statementJsonOutput" class="json-terminal">{}</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- TAB 5: INTEGRITY & OOP TEST LAB -->
+    <section id="tab-testlab" class="tab-panel">
+      <div class="banknote-card">
+        <div class="panel-header-row">
+          <div>
+            <h2>Automated Java OOP &amp; Financial Integrity Suite</h2>
+            <p class="muted">Executes <code>test.SaveNestIntegrityTest</code> (14 scenarios) on an isolated <code>SaccoBranch</code> instance without altering your live portfolio.</p>
+          </div>
+          <button type="button" id="btnRunTests" class="btn btn-gold">Run All 14 Automated Tests</button>
+        </div>
+
+        <div id="testSummaryBanner" class="test-summary-banner hidden"></div>
+
+        <div class="table-wrapper mt-md">
+          <table class="treasury-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Result</th>
+                <th>OOP / Integrity Pillar</th>
+                <th>Scenario Specification</th>
+                <th>Verification Output</th>
+              </tr>
+            </thead>
+            <tbody id="testResultsBody">
+              <tr>
+                <td colspan="5" class="muted center-cell">Click <strong>"Run All 14 Automated Tests"</strong> to execute <code>SaveNestIntegrityTest</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="banknote-card mt-lg">
+        <h3>Interactive Domain Guardrail Probes (Live HTTP Verification)</h3>
+        <p class="muted">Trigger intentional boundary violations against the live Java server to demonstrate domain exception handling during your exam presentation:</p>
+
+        <div class="probe-grid">
+          <button type="button" class="probe-card" data-probe="reserve">
+            <strong>Probe 1: Breach UGX 10k Reserve</strong>
+            <span>Attempts withdrawing full balance from SA-1003 &rarr; expects <code>InsufficientBalanceException</code></span>
+          </button>
+
+          <button type="button" class="probe-card" data-probe="overpay">
+            <strong>Probe 2: Loan Overpayment</strong>
+            <span>Attempts paying Remaining + UGX 500,000 on active loan &rarr; expects <code>InvalidLoanOperationException</code></span>
+          </button>
+
+          <button type="button" class="probe-card" data-probe="pendingRepay">
+            <strong>Probe 3: Repay Non-Active Loan</strong>
+            <span>Attempts repaying a PENDING/COMPLETED loan &rarr; expects <code>InvalidLoanOperationException</code></span>
+          </button>
+
+          <button type="button" class="probe-card" data-probe="emergencyCap">
+            <strong>Probe 4: Breach Emergency 1.5M Cap</strong>
+            <span>Submits UGX 2,000,000 EmergencyMicroLoan &rarr; expects <code>InvalidInputException</code></span>
+          </button>
+
+          <button type="button" class="probe-card" data-probe="ltvBreach">
+            <strong>Probe 5: Breach 80% Max LTV Ratio</strong>
+            <span>Attaches UGX 2.2M collateral to UGX 2.0M loan (90.9% LTV) &rarr; expects <code>InvalidLoanOperationException</code></span>
+          </button>
+
+          <button type="button" class="probe-card" data-probe="missingCollateral">
+            <strong>Probe 6: Unsecured &gt; UGX 3M Approval</strong>
+            <span>Applies UGX 3.5M unsecured loan &amp; attempts approval &rarr; expects <code>InvalidLoanOperationException</code></span>
+          </button>
+        </div>
+
+        <pre id="probeConsole" class="statement-terminal mt-md">Click any Guardrail Probe above to inspect the live HTTP status &amp; Java domain exception response.</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="treasury-footer">
+    SaveNest Microfinance &amp; Community Savings System &bull; Pure Java 17+ OOP &bull; Uganda Christian University (CSC2105)
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
