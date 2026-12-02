@@ -1,13 +1,8 @@
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/**
- * An immutable record of a single money movement (on an account or a loan).
- * All fields are final and there are no setters, so history can never be altered.
- */
 public final class Transaction {
 
-    /** The kinds of money movement SaveNest records. */
     public enum Type {
         DEPOSIT, WITHDRAWAL, INTEREST, LOAN_DISBURSEMENT, LOAN_REPAYMENT
     }

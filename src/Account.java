@@ -3,16 +3,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Abstract base class for every SaveNest account.
- *
- * Encapsulation: the balance is private and has NO setter. It can only change
- * through deposit(), withdraw() and applyMonthlyInterest(), which all validate.
- *
- * Inheritance risk avoided: deposit(), withdraw() and applyMonthlyInterest() are
- * final (Template Method pattern). Subclasses cannot break the balance rules;
- * they only fill in the "hooks" below (calculateInterest, canWithdraw, ...).
- */
 public abstract class Account {
 
     private static int nextNumber = 1001;
@@ -33,10 +23,6 @@ public abstract class Account {
         this.balance = 0;
     }
 
-    // ------------------------------------------------------------------
-    // Public interface (same for every type of account)
-    // ------------------------------------------------------------------
-
     public final void deposit(double amount) {
         validateAmount(amount);
         balance += amount;
@@ -56,12 +42,6 @@ public abstract class Account {
         transactions.add(new Transaction(Transaction.Type.WITHDRAWAL, amount, balance));
     }
 
-    /**
-     * Runs the month-end process for this account. The interest amount comes from
-     * the subclass (polymorphism), but the way it is credited is fixed here.
-     *
-     * @return the interest credited this month
-     */
     public final double applyMonthlyInterest() {
         double interest = Math.round(calculateInterest());
         if (interest > 0) {
@@ -88,39 +68,24 @@ public abstract class Account {
         return dateOpened;
     }
 
-    /** Returns a read-only view, so outside code cannot add or remove transactions. */
     public List<Transaction> getTransactionHistory() {
         return Collections.unmodifiableList(transactions);
     }
 
-    // ------------------------------------------------------------------
-    // Hooks that each subclass must / may provide (polymorphic behaviour)
-    // ------------------------------------------------------------------
-
-    /** Interest earned for one month on the current balance. */
     public abstract double calculateInterest();
 
-    /** Human-readable account type, e.g. "Savings". */
     public abstract String getAccountType();
 
-    /** Subclass-specific rule deciding whether a withdrawal is allowed. */
     protected abstract boolean canWithdraw(double amount);
 
-    /** Message explaining the withdrawal rule when canWithdraw() says no. */
     protected abstract String getWithdrawalRule();
 
-    /** Optional extra month-end work. Does nothing by default. */
     protected void onMonthEnd() {
     }
 
-    /** Extra details shown in statements. Subclasses may add more. */
     protected String getExtraDetails() {
         return "";
     }
-
-    // ------------------------------------------------------------------
-    // Internal helpers (hidden implementation details)
-    // ------------------------------------------------------------------
 
     private void validateAmount(double amount) {
         if (Double.isNaN(amount) || Double.isInfinite(amount)) {

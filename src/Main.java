@@ -1,12 +1,5 @@
 import java.util.Scanner;
 
-/**
- * Entry point of SaveNest. Run this class to start the interactive console menu.
- *
- * This class only handles input and output. All business rules live in the
- * domain classes; when they reject an action, the error message is shown here
- * and the program returns to the menu instead of crashing.
- */
 public class Main {
 
     private static final Scanner input = new Scanner(System.in);
@@ -67,10 +60,6 @@ public class Main {
         System.out.println("===============================================");
     }
 
-    // ------------------------------------------------------------------
-    // Menu actions
-    // ------------------------------------------------------------------
-
     private static void registerMember() {
         System.out.println("\n-- Register member --");
         String name = readLine("Full name: ");
@@ -92,7 +81,7 @@ public class Main {
                 + String.format("%,.0f", FixedDepositAccount.MINIMUM_DEPOSIT) + ")");
         String type = readLine("Account type: ");
 
-        Account account; // declared as the base type: works for any subclass
+        Account account;
         if (type.equals("1")) {
             double amount = readAmount("Opening deposit (UGX): ");
             account = new SavingsAccount(member, amount);
@@ -174,10 +163,6 @@ public class Main {
         System.out.println("Done. " + member.getMemberId() + " is now " + member.getStatus() + ".");
     }
 
-    // ------------------------------------------------------------------
-    // Sample data (optional, to save time during the presentation)
-    // ------------------------------------------------------------------
-
     private static void loadSampleData() {
         Member alice = sacco.registerMember("Alice Namukasa", "0772123456", "CM90012345ABCD");
         Member brian = sacco.registerMember("Brian Okello", "0701987654", "CF85067890EFGH");
@@ -190,10 +175,6 @@ public class Main {
         System.out.println("Sample data loaded:");
         sacco.printMembers();
     }
-
-    // ------------------------------------------------------------------
-    // Input helpers (re-ask until the user types something valid)
-    // ------------------------------------------------------------------
 
     private static String readLine(String prompt) {
         System.out.print(prompt);

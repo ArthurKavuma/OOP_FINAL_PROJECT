@@ -1,20 +1,13 @@
-/**
- * A fixed deposit account. It earns a higher interest rate, but money is
- * locked for a number of months. Each month-end run reduces the lock by one
- * month; withdrawals are only allowed once the account has matured.
- */
 public class FixedDepositAccount extends Account {
 
     public static final double MINIMUM_DEPOSIT = 100_000;
     public static final int MAX_LOCK_MONTHS = 60;
-    private static final double ANNUAL_INTEREST_RATE = 0.10; // 10% per year
+    private static final double ANNUAL_INTEREST_RATE = 0.10;
 
     private final int lockPeriodMonths;
     private int remainingLockMonths;
 
     public FixedDepositAccount(Member owner, double amount, int lockPeriodMonths) {
-        // Inputs are checked BEFORE the parent constructor runs,
-        // so no account number is used up by an invalid attempt.
         super(owner, checkInputs(amount, lockPeriodMonths));
         this.lockPeriodMonths = lockPeriodMonths;
         this.remainingLockMonths = lockPeriodMonths;
@@ -30,7 +23,7 @@ public class FixedDepositAccount extends Account {
             throw new IllegalArgumentException(String.format(
                     "A Fixed Deposit must be at least UGX %,.0f.", MINIMUM_DEPOSIT));
         }
-        return "FD"; // account number prefix
+        return "FD";
     }
 
     public boolean isMatured() {

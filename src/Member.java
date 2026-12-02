@@ -2,13 +2,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * A registered SACCO member. A member HAS accounts and loans (composition /
- * association) instead of inheriting from them.
- */
 public class Member {
 
-    /** Membership states. Only ACTIVE members can open accounts or borrow. */
     public enum Status {
         ACTIVE, SUSPENDED
     }
@@ -31,10 +26,6 @@ public class Member {
         this.nationalId = validateNationalId(nationalId);
         this.status = Status.ACTIVE;
     }
-
-    // ------------------------------------------------------------------
-    // Controlled access (setters with validation)
-    // ------------------------------------------------------------------
 
     public void setFullName(String fullName) {
         if (fullName == null || fullName.trim().isEmpty()) {
@@ -66,10 +57,6 @@ public class Member {
         return cleaned;
     }
 
-    // ------------------------------------------------------------------
-    // Status transitions (illegal transitions are blocked)
-    // ------------------------------------------------------------------
-
     public void suspend() {
         if (status == Status.SUSPENDED) {
             throw new IllegalStateException("Member " + memberId + " is already suspended.");
@@ -87,10 +74,6 @@ public class Member {
     public boolean isActive() {
         return status == Status.ACTIVE;
     }
-
-    // ------------------------------------------------------------------
-    // Accounts and loans
-    // ------------------------------------------------------------------
 
     public void openAccount(Account account) {
         if (account == null) {
@@ -121,7 +104,6 @@ public class Member {
         return null;
     }
 
-    /** Total money held in all of this member's accounts. */
     public double getTotalSavings() {
         double total = 0;
         for (Account account : accounts) {
@@ -130,7 +112,6 @@ public class Member {
         return total;
     }
 
-    /** Total still owed on loans that are pending, approved or active. */
     public double getOutstandingLoanBalance() {
         double total = 0;
         for (Loan loan : loans) {
@@ -140,10 +121,6 @@ public class Member {
         }
         return total;
     }
-
-    // ------------------------------------------------------------------
-    // Getters
-    // ------------------------------------------------------------------
 
     public String getMemberId() {
         return memberId;

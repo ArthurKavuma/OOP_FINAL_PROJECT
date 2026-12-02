@@ -2,18 +2,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * A loan taken by a member. It follows a strict life cycle:
- *
- *   PENDING --approve()--> APPROVED --disburse()--> ACTIVE --repay() to zero--> CLEARED
- *      \
- *       --reject()--> REJECTED
- *
- * Any other move (e.g. repaying a PENDING loan) is refused. Overpayment is refused.
- */
 public class Loan {
 
-    /** The states a loan can be in. */
     public enum Status {
         PENDING, APPROVED, ACTIVE, CLEARED, REJECTED
     }
@@ -46,14 +36,10 @@ public class Loan {
         this.borrower = borrower;
         this.principal = principal;
         this.interestRate = interestRate;
-        this.totalPayable = Math.round(principal * (1 + interestRate)); // flat interest
+        this.totalPayable = Math.round(principal * (1 + interestRate));
         this.amountPaid = 0;
         this.status = Status.PENDING;
     }
-
-    // ------------------------------------------------------------------
-    // Life-cycle transitions
-    // ------------------------------------------------------------------
 
     public void approve() {
         requireStatus(Status.PENDING, "approve");
@@ -100,11 +86,6 @@ public class Loan {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Queries
-    // ------------------------------------------------------------------
-
-    /** True while the loan still counts against the member's borrowing limit. */
     public boolean isOpen() {
         return status == Status.PENDING || status == Status.APPROVED || status == Status.ACTIVE;
     }

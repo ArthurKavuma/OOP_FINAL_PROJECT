@@ -2,14 +2,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * The SACCO itself. Keeps the register of members and loans and applies the
- * SACCO-wide business rules (unique members, borrowing limit, month-end run).
- */
 public class Sacco {
 
-    public static final double LOAN_MULTIPLIER = 3.0;       // borrow up to 3x savings
-    public static final double LOAN_INTEREST_RATE = 0.12;   // 12% flat interest
+    public static final double LOAN_MULTIPLIER = 3.0;
+    public static final double LOAN_INTEREST_RATE = 0.12;
 
     private final String name;
     private final List<Member> members = new ArrayList<>();
@@ -24,13 +20,9 @@ public class Sacco {
         this.name = name.trim();
     }
 
-    // ------------------------------------------------------------------
-    // Members
-    // ------------------------------------------------------------------
-
     public Member registerMember(String fullName, String phoneNumber, String nationalId) {
         String memberId = String.format("SN%03d", nextMemberNumber);
-        Member member = new Member(memberId, fullName, phoneNumber, nationalId); // validates input
+        Member member = new Member(memberId, fullName, phoneNumber, nationalId);
 
         for (Member existing : members) {
             if (existing.getNationalId().equals(member.getNationalId())) {
@@ -56,10 +48,6 @@ public class Sacco {
         throw new IllegalArgumentException("No member found with ID '" + memberId + "'.");
     }
 
-    // ------------------------------------------------------------------
-    // Accounts
-    // ------------------------------------------------------------------
-
     public Account findAccount(String accountNumber) {
         for (Member member : members) {
             Account account = member.findAccount(accountNumber);
@@ -70,11 +58,6 @@ public class Sacco {
         throw new IllegalArgumentException("No account found with number '" + accountNumber + "'.");
     }
 
-    /**
-     * POLYMORPHISM: every account is treated simply as an Account. Each object
-     * decides for itself how much interest it earns (calculateInterest) and
-     * what else happens at month-end. Adding a new account type needs NO change here.
-     */
     public void runMonthEnd() {
         monthsProcessed++;
         System.out.println("\n--- Month-end run #" + monthsProcessed + " ---");
@@ -96,10 +79,6 @@ public class Sacco {
         System.out.printf("Total interest paid: UGX %,.0f across %d account(s).%n", totalInterest, count);
     }
 
-    // ------------------------------------------------------------------
-    // Loans
-    // ------------------------------------------------------------------
-
     public double getBorrowingLimit(Member member) {
         double limit = member.getTotalSavings() * LOAN_MULTIPLIER - member.getOutstandingLoanBalance();
         return Math.max(0, limit);
@@ -119,7 +98,7 @@ public class Sacco {
                     "Loan refused: limit is %.0fx savings minus what is already owed. Maximum you can apply for now: UGX %,.0f.",
                     LOAN_MULTIPLIER, limit));
         }
-        Loan loan = new Loan(member, amount, LOAN_INTEREST_RATE); // validates amount
+        Loan loan = new Loan(member, amount, LOAN_INTEREST_RATE);
         member.addLoan(loan);
         loans.add(loan);
         return loan;
@@ -133,10 +112,6 @@ public class Sacco {
         }
         throw new IllegalArgumentException("No loan found with ID '" + loanId + "'.");
     }
-
-    // ------------------------------------------------------------------
-    // Reports
-    // ------------------------------------------------------------------
 
     public void printMemberStatement(String memberId) {
         Member member = findMember(memberId);
@@ -154,7 +129,7 @@ public class Sacco {
             System.out.println("(none)");
         }
         for (Account account : member.getAccounts()) {
-            System.out.println(account); // polymorphic toString()
+            System.out.println(account);
             for (Transaction t : account.getTransactionHistory()) {
                 System.out.println("    " + t);
             }

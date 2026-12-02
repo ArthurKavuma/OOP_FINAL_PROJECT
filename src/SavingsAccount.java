@@ -1,15 +1,9 @@
-/**
- * A flexible savings account. Money can be withdrawn at any time, as long as
- * a minimum balance is always left in the account.
- */
 public class SavingsAccount extends Account {
 
     public static final double MINIMUM_BALANCE = 10_000;
-    private static final double ANNUAL_INTEREST_RATE = 0.05; // 5% per year
+    private static final double ANNUAL_INTEREST_RATE = 0.05;
 
     public SavingsAccount(Member owner, double openingDeposit) {
-        // The opening deposit is checked BEFORE the parent constructor runs,
-        // so no account number is used up by an invalid attempt.
         super(owner, checkOpeningDeposit(openingDeposit));
         deposit(openingDeposit);
     }
@@ -19,7 +13,7 @@ public class SavingsAccount extends Account {
             throw new IllegalArgumentException(String.format(
                     "Opening deposit for a Savings account must be at least UGX %,.0f.", MINIMUM_BALANCE));
         }
-        return "SA"; // account number prefix
+        return "SA";
     }
 
     @Override
