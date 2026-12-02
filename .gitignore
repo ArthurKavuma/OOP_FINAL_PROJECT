@@ -1,4 +1,12 @@
-out/
+# Compiled Java classes
 *.class
+
+# Exam prompt PDF
+CSC2105 Object Oriented Programming - Java - Exam.pdf
+
+# IDE / OS files
+.idea/
+*.iml
+.vscode/
 .DS_Store
 Thumbs.db

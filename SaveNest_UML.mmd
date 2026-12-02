@@ -1,0 +1,266 @@
+---
+title: SaveNest SACCO - UML Class Diagram
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "Segoe UI, Arial, sans-serif"
+    fontSize: "15px"
+    lineColor: "#212121"
+    primaryTextColor: "#1A1A1A"
+  themeCSS: ".label-group, .label-group span, .label-group .nodeLabel, .classTitle, g.classGroup text .title { font-weight: 900 !important; font-size: 18px !important; } .relation, path.relation, .edge-thickness-normal { stroke-width: 3.5px !important; } .edgeLabel, .edgeLabel span, .edgeTerminals { font-weight: 700 !important; }"
+---
+classDiagram
+    direction TB
+
+    %% ===================== CLASSES =====================
+
+    class Main {
+        -input : Scanner$
+        -sacco : Sacco$
+        +main(args: String[]) void$
+        -printMenu() void$
+        -registerMember() void$
+        -openAccount() void$
+        -deposit() void$
+        -withdraw() void$
+        -applyForLoan() void$
+        -manageLoan() void$
+        -repayLoan() void$
+        -changeMemberStatus() void$
+        -loadSampleData() void$
+        -readLine(prompt: String) String$
+        -readAmount(prompt: String) double$
+        -readInt(prompt: String) int$
+        -readYesNo(prompt: String) boolean$
+    }
+
+    class Sacco {
+        +LOAN_MULTIPLIER : double$
+        +LOAN_INTEREST_RATE : double$
+        -name : String
+        -members : List~Member~
+        -loans : List~Loan~
+        -nextMemberNumber : int
+        -monthsProcessed : int
+        +Sacco(name: String)
+        +registerMember(fullName: String, phoneNumber: String, nationalId: String) Member
+        +findMember(memberId: String) Member
+        +findAccount(accountNumber: String) Account
+        +runMonthEnd() void
+        +getBorrowingLimit(member: Member) double
+        +applyForLoan(memberId: String, amount: double) Loan
+        +findLoan(loanId: String) Loan
+        +printMemberStatement(memberId: String) void
+        +printSummary() void
+        +printMembers() void
+        +getName() String
+        +getMembers() List~Member~
+        +getLoans() List~Loan~
+    }
+
+    class Member {
+        -memberId : String
+        -nationalId : String
+        -fullName : String
+        -phoneNumber : String
+        -status : Member.Status
+        -accounts : List~Account~
+        -loans : List~Loan~
+        +Member(memberId: String, fullName: String, phoneNumber: String, nationalId: String)
+        +setFullName(fullName: String) void
+        +setPhoneNumber(phoneNumber: String) void
+        -validateNationalId(nationalId: String) String$
+        +suspend() void
+        +activate() void
+        +isActive() boolean
+        +openAccount(account: Account) void
+        +addLoan(loan: Loan) void
+        +findAccount(accountNumber: String) Account
+        +getTotalSavings() double
+        +getOutstandingLoanBalance() double
+        +getMemberId() String
+        +getFullName() String
+        +getPhoneNumber() String
+        +getNationalId() String
+        +getStatus() Member.Status
+        +getAccounts() List~Account~
+        +getLoans() List~Loan~
+        +toString() String
+    }
+
+    class Account {
+        <<abstract>>
+        -nextNumber : int$
+        -accountNumber : String
+        -owner : Member
+        -dateOpened : LocalDate
+        -transactions : List~Transaction~
+        -balance : double
+        #Account(owner: Member, prefix: String)
+        +deposit(amount: double) void
+        +withdraw(amount: double) void
+        +applyMonthlyInterest() double
+        +getBalance() double
+        +getAccountNumber() String
+        +getOwner() Member
+        +getDateOpened() LocalDate
+        +getTransactionHistory() List~Transaction~
+        +calculateInterest() double*
+        +getAccountType() String*
+        #canWithdraw(amount: double) boolean*
+        #getWithdrawalRule() String*
+        #onMonthEnd() void
+        #getExtraDetails() String
+        -validateAmount(amount: double) void
+        +toString() String
+    }
+
+    class SavingsAccount {
+        +MINIMUM_BALANCE : double$
+        -ANNUAL_INTEREST_RATE : double$
+        +SavingsAccount(owner: Member, openingDeposit: double)
+        -checkOpeningDeposit(openingDeposit: double) String$
+        +calculateInterest() double
+        +getAccountType() String
+        #canWithdraw(amount: double) boolean
+        #getWithdrawalRule() String
+        #getExtraDetails() String
+    }
+
+    class FixedDepositAccount {
+        +MINIMUM_DEPOSIT : double$
+        +MAX_LOCK_MONTHS : int$
+        -ANNUAL_INTEREST_RATE : double$
+        -lockPeriodMonths : int
+        -remainingLockMonths : int
+        +FixedDepositAccount(owner: Member, amount: double, lockPeriodMonths: int)
+        -checkInputs(amount: double, lockPeriodMonths: int) String$
+        +isMatured() boolean
+        +getLockPeriodMonths() int
+        +getRemainingLockMonths() int
+        +calculateInterest() double
+        +getAccountType() String
+        #canWithdraw(amount: double) boolean
+        #getWithdrawalRule() String
+        #onMonthEnd() void
+        #getExtraDetails() String
+    }
+
+    class Loan {
+        -nextId : int$
+        -loanId : String
+        -borrower : Member
+        -principal : double
+        -interestRate : double
+        -totalPayable : double
+        -amountPaid : double
+        -status : Loan.Status
+        -history : List~Transaction~
+        +Loan(borrower: Member, principal: double, interestRate: double)
+        +approve() void
+        +reject() void
+        +disburse() void
+        +repay(amount: double) void
+        -requireStatus(required: Loan.Status, action: String) void
+        +isOpen() boolean
+        +getRemainingBalance() double
+        +getLoanId() String
+        +getBorrower() Member
+        +getPrincipal() double
+        +getInterestRate() double
+        +getTotalPayable() double
+        +getAmountPaid() double
+        +getStatus() Loan.Status
+        +getHistory() List~Transaction~
+        +toString() String
+    }
+
+    class Transaction {
+        <<final>>
+        -FORMAT : DateTimeFormatter$
+        -nextId : int$
+        -transactionId : String
+        -type : Transaction.Type
+        -amount : double
+        -timestamp : LocalDateTime
+        -balanceAfter : double
+        +Transaction(type: Transaction.Type, amount: double, balanceAfter: double)
+        +getTransactionId() String
+        +getType() Transaction.Type
+        +getAmount() double
+        +getTimestamp() LocalDateTime
+        +getBalanceAfter() double
+        +toString() String
+    }
+
+    class MemberStatus {
+        <<enumeration>>
+        ACTIVE
+        SUSPENDED
+    }
+
+    class LoanStatus {
+        <<enumeration>>
+        PENDING
+        APPROVED
+        ACTIVE
+        CLEARED
+        REJECTED
+    }
+
+    class TransactionType {
+        <<enumeration>>
+        DEPOSIT
+        WITHDRAWAL
+        INTEREST
+        LOAN_DISBURSEMENT
+        LOAN_REPAYMENT
+    }
+
+    %% ===================== RELATIONSHIPS =====================
+
+    %% Inheritance
+    Account <|-- SavingsAccount : extends
+    Account <|-- FixedDepositAccount : extends
+
+    %% Aggregation
+    Sacco "1" o-- "0..*" Member : registers
+    Sacco "1" o-- "0..*" Loan : tracks
+
+    %% Composition
+    Member "1" *-- "0..*" Account : owns
+    Account "1" *-- "0..*" Transaction : records
+    Loan "1" *-- "0..*" Transaction : history
+
+    %% Association
+    Member "1" -- "0..*" Loan : borrows
+    Main "1" --> "1" Sacco : runs
+
+    %% Nested enums
+    Member --> MemberStatus : status
+    Loan --> LoanStatus : status
+    Transaction --> TransactionType : type
+
+    note for MemberStatus "Nested enum: Member.Status"
+    note for LoanStatus "Nested enum: Loan.Status"
+    note for TransactionType "Nested enum: Transaction.Type"
+
+    %% ===================== COLOURS =====================
+
+    classDef mainStyle fill:#ECEFF1,stroke:#37474F,stroke-width:3px,color:#000000
+    classDef saccoStyle fill:#E0F2F1,stroke:#00695C,stroke-width:3px,color:#000000
+    classDef memberStyle fill:#E8F5E9,stroke:#2E7D32,stroke-width:3px,color:#000000
+    classDef abstractStyle fill:#EDE7F6,stroke:#4527A0,stroke-width:3px,color:#000000
+    classDef subStyle fill:#E3F2FD,stroke:#1565C0,stroke-width:3px,color:#000000
+    classDef loanStyle fill:#FFEBEE,stroke:#C62828,stroke-width:3px,color:#000000
+    classDef txStyle fill:#FFF3E0,stroke:#E65100,stroke-width:3px,color:#000000
+    classDef enumStyle fill:#FFFDE7,stroke:#F9A825,stroke-width:3px,color:#000000
+
+    cssClass "Main" mainStyle
+    cssClass "Sacco" saccoStyle
+    cssClass "Member" memberStyle
+    cssClass "Account" abstractStyle
+    cssClass "SavingsAccount,FixedDepositAccount" subStyle
+    cssClass "Loan" loanStyle
+    cssClass "Transaction" txStyle
+    cssClass "MemberStatus,LoanStatus,TransactionType" enumStyle
